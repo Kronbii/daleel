@@ -1,5 +1,4 @@
-# Optional: GitHub Actions workflow to check builds before merging
-# This runs the same checks that Vercel will run
+# Runs the same install and build as vercel.json, so that a broken build shows up in the pull request.
 name: Pre-Deploy Build Check
 
 on:
@@ -9,26 +8,19 @@ on:
 jobs:
   build-check:
     runs-on: ubuntu-latest
-    
+
     steps:
       - uses: actions/checkout@v4
-      
-      - uses: pnpm/action-setup@v2
-        with:
-          version: 8.15.0
-      
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'pnpm'
-      
+          node-version-file: .nvmrc
+          cache: npm
+
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      
+        run: npm ci
+
       - name: Build project
-        run: pnpm build
+        run: npm run build:vercel
         env:
           NODE_ENV: production
-          # Add any required env vars here (without secrets)
-          # DATABASE_URL: ${{ secrets.DATABASE_URL }}
-
